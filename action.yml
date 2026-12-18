@@ -149,7 +149,14 @@ runs:
 
         # Extract archive
         if [ "$EXT" = "zip" ]; then
-          unzip -q -o "$ARCHIVE_FILE" -d "$INSTALL_DIR"
+          if command -v unzip >/dev/null 2>&1; then
+            unzip -q -o "$ARCHIVE_FILE" -d "$INSTALL_DIR"
+          elif command -v 7z >/dev/null 2>&1; then
+            7z x -y -o"$INSTALL_DIR" "$ARCHIVE_FILE" >/dev/null
+          else
+            echo "::error::Neither unzip nor 7z found"
+            exit 1
+          fi
         else
           tar -xzf "$ARCHIVE_FILE" -C "$INSTALL_DIR"
         fi
